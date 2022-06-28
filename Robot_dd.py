@@ -6,6 +6,7 @@ import math
 import time 
 import configuration
 from collections import namedtuple
+import random
 
 Obstacle = namedtuple('Obstacle', ['x1','y1','x2','y2','x3','y3','x4','y4'])
 
@@ -14,9 +15,12 @@ class differential_drive_robot(object):
     def __init__(self) -> None:
         
         #initial coordinates and orientation of bot
-        self.bot_x = np.random.uniform(configuration.xmin, configuration.xmax)
-        self.bot_y = np.random.uniform(configuration.ymin, configuration.ymax)
-        self.bot_theta = np.random.uniform(0,359)
+        self.bot_x = random.randrange(configuration.xmin, configuration.xmax)
+        self.bot_y = random.randrange(configuration.ymin, configuration.ymax)
+        self.bot_theta = random.randrange(0,359)
+
+        print("Bot starting location :")
+        print("X coordinate : "+str(self.bot_x)+" || Y coordinate : "+str(self.bot_y)+" || Theta : "+str(self.bot_theta))
 
 
         #coordinates of target
@@ -177,13 +181,13 @@ class differential_drive_robot(object):
         
     def restart_new_episode(self):
         #reset the position of bot to random location
-        self.bot_x = np.random.uniform(configuration.xmin, configuration.xmax)
-        self.bot_y = np.random.uniform(configuration.ymin, configuration.ymax)
-        self.bot_theta = np.random.uniform(0,359)
+        self.bot_x = random.randrange(configuration.xmin, configuration.xmax)
+        self.bot_y = random.randrange(configuration.ymin, configuration.ymax)
+        self.bot_theta = random.randrange(0,359)
 
         #reset the position of target
-        self.target_x = 10
-        self.target_y = 10
+        self.target_x = 250
+        self.target_y = 200
 
 
     def get_Dist_Target(self):

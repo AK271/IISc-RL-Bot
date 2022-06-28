@@ -45,7 +45,7 @@ Reward_DEFAULT       = -1
 NUM_EPISODES        = 1000
 MIN_EPISODES_TO_RUN = 1000
 # Number of max actionso execute an episode, so terminate episode when exceed this number
-NUM_MAX_ACTIONS     = 100
+NUM_MAX_ACTIONS     = 500
 # Least actions needed to achieve the goal
 MIN_ACTIONS_EXPECTED = 5
 
@@ -56,9 +56,9 @@ Q_INIT_VAL = 0.0
 # The discount rate in equation of Q-Value
 DISCOUNT         = 0.9 # 0.9
 # Epsilon value 
-EPSILON    = 0.4
+EPSILON    = 0.7
 # The learn rate in equation of Q-Value
-LEARN_RATE       = 0.3  #  from 0.1 to 0.1
+LEARN_RATE       = 0.5  #  from 0.1 to 0.1
 LEARN_RATE_DECAY = LEARN_RATE * 0.0001
 
 # The amount by which epsilon will be reduced every episode
@@ -72,11 +72,11 @@ Q_TABLE_FILE = 'Q_tables/qtableF.npy' #qtableF  or qtable_F.npy (it has some blo
 PLOT_FILE     = 'Q_tables/episodes.txt'
 PLOT_AVR_R    = 'Q_tables/AVRreward.txt'
 # Some artificial delays to let V-REP stabilize after an action
-SLEEP_VAL     = 0.2
-SLEEP_VAL_MIN = 0.4
+#SLEEP_VAL     = 0.2
+#SLEEP_VAL_MIN = 0.4
 
 # The step size to use to discretize the environment
-UNIT_STEP_SIZE = 0.05 # 300ms loop func
+#UNIT_STEP_SIZE = 0.05 # 300ms loop func
 
 Obs_threshold_Distance = 80 # 80 cm
 Obs_threshold_Distance_side = 70 # 70 cm

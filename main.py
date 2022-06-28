@@ -12,6 +12,7 @@ from   Env import Env
 import numpy as np
 
 
+
 x_vals = []
 AVRrewar = []
 AVRStep  =[]
@@ -177,7 +178,7 @@ if train_mode:
             f2.write("{0},{1},{2}\n".format(x,r,s)) # save index x
             f2.close()
             
-            ani = FuncAnimation(plt.gcf(), animate, interval=1000)
+            ani = FuncAnimation(plt.gcf(), animate, interval=10)
 
             plt.legend()
             plt.tight_layout()
@@ -192,6 +193,8 @@ if train_mode:
             print('Optimal moves learnt. Terminating training. Now run agent with epsilon as 0.')
             break
        
+        
+
         if cont - plot_var == 500: #plot results: total_reward and total_steps per episode each 50 episides
            plot_var=cont   
            
@@ -216,12 +219,16 @@ if train_mode:
            plt.axis([1,cont + 10 , min(cost), max(cost) +10])
            plt.plot(cost, 'r')
            #plt.title('Reward VS Episode')
-           plt.ylabel('Cost per episode')
+           plt.ylabel('Reward per episode')
            plt.xlabel('episode')
                      
            plt.show()                        
            fig.savefig(results_dir + file_name + '.png', dpi=150, bbox_inches='tight') #save this in 'results_dir'  
-           plot_results()
+    
+    plt.plot(cost)
+    plt.ylabel('Reward per episode')
+    plt.xlabel('episode')          
+    plt.show()
 else:
     print('====================>  Executing Task ....')
     #agent.reset()
