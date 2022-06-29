@@ -359,8 +359,10 @@ class Env(object):
            print('Thitha last:  ',lastState[5])
            print('Thitha new:  ', newstae[5])
            print('number Of region with obs:  ',num_obs_reg)
+           print("cos of target : "+str(math.cos(math.radians(target_Ang)))+", distance :"+ str(Dist))
            print('---------------------------')
            log_and_display('Reward: ' + str(reward))
+           
         
         return reward ,robot_coll, targetReached     
             

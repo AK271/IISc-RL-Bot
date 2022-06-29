@@ -326,7 +326,7 @@ class agent_(object):
     """
        ================< You run your Task once you have a robust Q-Table>============================
     """
-    def execute_Task(self, max_steps: int):
+    def execute_Task(self,  max_steps: int):
         """Here, we have a robust qtable, we execute one episode which should succeed
         and the task should be accomplished.
         """
@@ -335,7 +335,7 @@ class agent_(object):
         self.epsilon = 0.0
         is_target_reched = self.env.is_Target_reached_()
         robot_coll       = self.env.is_robot_collided_()
-        max_steps += 100 
+        #max_steps += 100 
         #Last_state=self.current_state
         self.load_qtable_execution()
         
@@ -352,6 +352,7 @@ class agent_(object):
             total_steps  += 1
             
             if robot_coll or is_target_reched :
-               self.env.robot.stop_sim() 
+               #self.env.robot.stop_sim() 
+               break
               
         return total_reward, total_steps, is_target_reched, robot_coll, self.total_explorations

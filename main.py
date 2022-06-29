@@ -64,7 +64,7 @@ def plot_results(self, save,reward):
 
 #========================
 #========================
-train_mode        = True # True #
+train_mode        = False # True #
 #continue_training = False # if false: it's the first runing
 #========================
 #========================
@@ -99,7 +99,7 @@ print("Epsilon: " + str(configuration.EPSILON))
 print("Epsilon Decay: " + str(configuration.EPSILON_DECAY))
 
 
-if train_mode:
+if train_mode==True:
     # In this mode, we train the agent and generate the qtable that will be dumped in qtables/qtable.txt.npy
     """
     # use this if you want to limite training time 
@@ -225,10 +225,7 @@ if train_mode:
            plt.show()                        
            fig.savefig(results_dir + file_name + '.png', dpi=150, bbox_inches='tight') #save this in 'results_dir'  
     
-    plt.plot(cost)
-    plt.ylabel('Reward per episode')
-    plt.xlabel('episode')          
-    plt.show()
+    
 else:
     print('====================>  Executing Task ....')
     #agent.reset()
