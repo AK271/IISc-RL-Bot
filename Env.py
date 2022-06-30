@@ -78,13 +78,13 @@ class Env(object):
         self.is_success = False
         self.current_state =self.get_current_state()
         
-    # def get_obs_Distances(self):
+    def get_obs_Distances(self):
         
-    #     ob=self.robot.get_Obs_State()
-    #     o=self.robot.get_Obs_Risky_R()
+        ob=self.robot.get_Obs_State()
+        o=self.robot.get_Obs_Risky_R()
         
-    #     dist = np.array([o, ob[0], ob[1], ob[2], ob[3]])
-    #     return dist
+        dist = np.array([o, ob[0], ob[1], ob[2], ob[3]])
+        return dist
         
     def is_Target_reached_(self):        
         x=self.robot.is_Target_reached()
@@ -103,22 +103,22 @@ class Env(object):
     # def startSimulation(self):
     #     self.robot.start_sim()
    
-    def is_safe_region(self, Flag_F,Flag_R,Flag_L,R_side, L_side, targ_region,targ_dist):#, obs_F,obs_R,obs_L, obs_Rside, obs_Lside): 
+    def is_safe_region(self, Flag_F,Flag_R,Flag_L,R_side, L_side, targ_region,targ_dist, obs_F,obs_R,obs_L, obs_Rside, obs_Lside): 
             # Non safe region defined by tha fact that the robot and target are in the same derection       
             safe_reg =True                       
             
             if targ_region == 1 or targ_region == 5 or targ_region == 6 or targ_region == 7:
-                if Flag_F: #  and targ_dist > obs_F  and obs_F >= 0 :                                   
+                if Flag_F and targ_dist > obs_F  and obs_F >= 0 :                                   
                       safe_reg = False                          
         
             elif targ_region == 2 or targ_region == 8 or targ_region == 10:
-                  if Flag_R:# and  targ_dist > obs_R and obs_R >= 0 :              
+                  if Flag_R and  targ_dist > obs_R and obs_R >= 0 :              
                      safe_reg = False
                   """elif R_side and  targ_dist > obs_Rside and obs_Rside >= 0 :
                       safe_reg = False"""
             
             elif targ_region == 3 or targ_region == 4 or targ_region == 9:
-                  if Flag_L:# and targ_dist > obs_L and obs_L >= 0 : 
+                  if Flag_L and targ_dist > obs_L and obs_L >= 0 : 
                        safe_reg = False 
                   """elif L_side and  targ_dist > obs_Lside and obs_Lside >= 0 :
                       safe_reg = False"""
@@ -183,7 +183,7 @@ class Env(object):
         robot_pos  = [self.robot.bot_x, self.robot.bot_y]
         thit_rob   = self.robot.bot_theta
                 
-        # Obs_f, Obs_r,Obs_l,obs_R_S,obs_L_S = self.robot.get_Obs_State()
+        Obs_f, Obs_r,Obs_l,obs_R_S,obs_L_S = self.robot.get_Obs_State()
         #riskZone_dist= self.robot.get_Obs_Risky_R()
         Dist = self.robot.get_Dist_Target()
         if Dist < self.Target_last_Dist:
@@ -191,30 +191,30 @@ class Env(object):
         
         self.Target_last_Dist = Dist
         
-        if self.robot.is_robot_collided() :           
-            self.robot_collided = True
+        # if self.robot.is_robot_collided() :           
+        #     self.robot_collided = True
         
-        if self.robot.obs_region[0]==1:
-            Flag_L_Side = True
-        if self.robot.obs_region[1] == 1:
-            Flag_L = True
-        if self.robot.obs_region[2] == 1:
-            Flag_F = True
-        if self.robot.obs_region[3] == 1:
-            Flag_R = True
-        if self.robot.obs_region[4] == 1:
-            Flag_R_Side = True
+        # if self.robot.obs_region[0]==1:
+        #     Flag_L_Side = True
+        # if self.robot.obs_region[1] == 1:
+        #     Flag_L = True
+        # if self.robot.obs_region[2] == 1:
+        #     Flag_F = True
+        # if self.robot.obs_region[3] == 1:
+        #     Flag_R = True
+        # if self.robot.obs_region[4] == 1:
+        #     Flag_R_Side = True
         
-        # if Obs_f  <= configuration.Obs_threshold_Distance:
-        #    Flag_F=True
-        # if Obs_r  <= configuration.Obs_threshold_Distance:
-        #    Flag_R=True
-        # if Obs_l  <= configuration.Obs_threshold_Distance:
-        #    Flag_L=True
-        # if obs_R_S <= configuration.Obs_threshold_Distance_side:
-        #    Flag_R_Side =True
-        # if obs_L_S <= configuration.Obs_threshold_Distance_side:
-        #    Flag_L_Side =True
+        if Obs_f  <= configuration.Obs_threshold_Distance:
+           Flag_F=True
+        if Obs_r  <= configuration.Obs_threshold_Distance:
+           Flag_R=True
+        if Obs_l  <= configuration.Obs_threshold_Distance:
+           Flag_L=True
+        if obs_R_S <= configuration.Obs_threshold_Distance_side:
+           Flag_R_Side =True
+        if obs_L_S <= configuration.Obs_threshold_Distance_side:
+           Flag_L_Side =True
            
         # to get the target region we have to calculate the transformation matrix and
         """ Define the rotation matrix from the robotic base frame (frame r)
@@ -282,7 +282,7 @@ class Env(object):
         
         self.Target_last_Dist = Dist
        
-        is_Targ_in_saf_reg=self.is_safe_region(Flag_F,Flag_R,Flag_L,Flag_R_Side ,Flag_L_Side , self.target_reg, Dist)#, Obs_f,Obs_r,Obs_l,obs_R_S,obs_L_S)
+        is_Targ_in_saf_reg=self.is_safe_region(Flag_F,Flag_R,Flag_L,Flag_R_Side ,Flag_L_Side , self.target_reg, Dist, Obs_f,Obs_r,Obs_l,obs_R_S,obs_L_S)
         
         state_calc=[Flag_F,Flag_R,Flag_L,Flag_R_Side,Flag_L_Side,self.target_reg,is_Targ_in_saf_reg ,self.Last_Action_id]#,getCloser2T
        

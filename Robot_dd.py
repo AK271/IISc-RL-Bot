@@ -24,13 +24,13 @@ class differential_drive_robot(object):
 
 
         #coordinates of target
-        self.target_x = 250
-        self.target_y = 200
+        self.target_x = 25
+        self.target_y = 20
 
         self.l = 10 #length of robot
 
         #list of coordinates containing obstacles
-        self.obstacles = Obstacle(1,1,2,1,2,1,2,2)
+        self.obstacles = Obstacle(20,20,40,20,20,40,40,40)
         self.obs_region = [0,0,0,0,0]
 
 
@@ -121,9 +121,10 @@ class differential_drive_robot(object):
         
         return self.obs_region 
     
-    def circle_line_segment_intersection(cx, cy, circle_radius, p1x, p1y, p2x, p2y, full_line=True, tangent_tol=1e-9):
+    def circle_line_segment_intersection(self, cx, cy, circle_radius, p1x, p1y, p2x, p2y, full_line=True, tangent_tol=1e-9):
         # p1x, p1y, p2x, p2y, cx, cy = pt1_x, pt1_y, pt2_x, pt2_y, circle_center_x, circle_centre_y
         (x1, y1), (x2, y2) = (p1x - cx, p1y - cy), (p2x - cx, p2y - cy)
+        (x2, y2) = (p2x - cx, p2y - cy)
         dx, dy = (x2 - x1), (y2 - y1)
         dr = (dx ** 2 + dy ** 2)**.5
         big_d = x1 * y2 - x2 * y1
@@ -186,8 +187,8 @@ class differential_drive_robot(object):
         self.bot_theta = random.randrange(0,359)
 
         #reset the position of target
-        self.target_x = 250
-        self.target_y = 200
+        self.target_x = 25
+        self.target_y = 20
 
 
     def get_Dist_Target(self):
@@ -202,7 +203,7 @@ class differential_drive_robot(object):
 
     def is_robot_collided(self):
         collided = False
-        return collided
+        #return collided
         obss = self.get_Obs_State()
         obs = obss[0:3]
         print("Obstacle states: ", obs)
@@ -211,9 +212,98 @@ class differential_drive_robot(object):
                 collided = True
         return collided
 
+    def get_Obs_State(self):
+        center_of_ob_x = self.obstacles.x2 - self.obstacles.x1
+        center_of_ob_y = self.obstacles.y4 - self.obstacles.y1
+        r = self.get_Dist_Target()
+
+        sensor_val = np.array([])  
+        US_F, US_R, US_L,U_RightSide,U_leftSide= math.inf, math.inf, math.inf, math.inf, math.inf
+
+        for i in np.arange(0, r, 5):
+            # pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2)
+            # temp = self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3)
+            # print (temp)
+            # if temp!=None:
+            #     pts.append(temp)
+            # temp = pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4))
+            # if temp!=None:
+            #     pts.append(temp)
+            # temp = pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4))
+            # if temp!=None:
+            #     pts.append(temp)
+
+            pts = [y for x in [self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3)] for y in x]
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4)] for y in x]
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4)] for y in x]
+            
+            #print(pts)
+            if len(pts)!=None:
+                for j in pts:
+                # y = pts[j][1]
+                # x = pts[j][0]
+                
+                    (x,y) = j
+                    pt_angle_wrt_global = math.degrees(math.atan(y/x))
+                    angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+
+                    if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
+                        US_F = min(US_F, i)
+                    elif angle_wrt_bot>10 and angle_wrt_bot<=30:
+                        US_R = min(US_R, i)
+                    elif angle_wrt_bot<-10 and angle_wrt_bot>=-30:
+                        US_L = min(US_L, i)
+                    elif angle_wrt_bot>30 and angle_wrt_bot<=90:
+                        U_RightSide = min(U_RightSide, i)
+                    elif angle_wrt_bot<-30 and angle_wrt_bot>=-90:
+                        U_leftSide = min(U_leftSide, i)
+
+            sensor = np.array([US_F, US_R, US_L, U_RightSide, U_leftSide])
+            # for k in sensor:
+            #     if k!=math.inf:
+            #         k = round(k*100)
+            
+
+            #sensor=np.array([ round( US_F*100), round(US_R*100), round(US_L*100),round(U_RightSide*100),round(U_leftSide*100)])                     
+ 
+    
+        return sensor
+         
         
-    #
-    #def get_Obs_Risky_R(self):
+    def get_Obs_Risky_R(self):
+        sensor_val=np.array([])
+        #US_F = 0
+        r = self.get_Dist_Target()
+        riskDis=False
+
+        US_F, US_R, US_L= math.inf, math.inf, math.inf
+
+        for i in np.arange(0, r, 5):
+            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2)
+            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3))
+            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4))
+            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4))
+            
+            for j in pts:
+                pt_angle_wrt_global = math.degrees(math.atan((pts[i][1]/pts[i][0])))
+                angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+
+                if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
+                    US_F = min(US_F, i)
+                elif angle_wrt_bot>10 and angle_wrt_bot<=30:
+                    US_R = min(US_R, i)
+                elif angle_wrt_bot<-10 and angle_wrt_bot>=-30:
+                    US_L = min(US_L, i)
+
+            if US_F!= math.inf and US_L!=math.inf and US_R!=math.inf:
+                break
+
+        #US  = min(round(US_F*100),round(100*US_L), round(100*US_R))
+        US = min(US_F, US_L, US_R)
+
+        return US
+
+
 
     def get_theta_target(self):
         theta_target = math.atan2((self.target_x - self.bot_x),(self.target_y-self.bot_y))
@@ -225,7 +315,7 @@ class differential_drive_robot(object):
 
     def Move_robot(self, Vl, Vr):
         w = (Vr-Vl)/self.l 
-        del_t = 100 #100 ms
+        del_t = 1 #100 ms
         rot_angle = w * del_t
 
         rot_mat_r = np.array([[np.cos(rot_angle), -np.sin(rot_angle), 0],

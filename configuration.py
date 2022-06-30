@@ -42,10 +42,10 @@ Reward_Blocking_R_Blocking_R = -5
 Reward_DEFAULT       = -1
 
 # Number of episodes to run
-NUM_EPISODES        = 5000
-MIN_EPISODES_TO_RUN = 5000
+NUM_EPISODES        = 1000
+MIN_EPISODES_TO_RUN = 1000
 # Number of max actionso execute an episode, so terminate episode when exceed this number
-NUM_MAX_ACTIONS     = 100
+NUM_MAX_ACTIONS     = 200
 # Least actions needed to achieve the goal
 MIN_ACTIONS_EXPECTED = 5
 
@@ -88,9 +88,9 @@ TOLERANCE_FINER = 10 #cm
 
 
 xmin = 0
-xmax = 500
+xmax = 50
 ymin = 0
-ymax = 500
+ymax = 50
 
 target_region_d = 70
 
