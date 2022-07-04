@@ -42,10 +42,10 @@ Reward_Blocking_R_Blocking_R = -5
 Reward_DEFAULT       = -1
 
 # Number of episodes to run
-NUM_EPISODES        = 1000
-MIN_EPISODES_TO_RUN = 1000
+NUM_EPISODES        = 5000
+MIN_EPISODES_TO_RUN = 5000
 # Number of max actionso execute an episode, so terminate episode when exceed this number
-NUM_MAX_ACTIONS     = 200
+NUM_MAX_ACTIONS     = 500
 # Least actions needed to achieve the goal
 MIN_ACTIONS_EXPECTED = 5
 
@@ -76,7 +76,7 @@ PLOT_AVR_R    = 'Q_tables/AVRreward.txt'
 #SLEEP_VAL_MIN = 0.4
 
 # The step size to use to discretize the environment
-#UNIT_STEP_SIZE = 0.05 # 300ms loop func
+UNIT_STEP_SIZE = 0.05 # 300ms loop func
 
 Obs_threshold_Distance = 80 # 80 cm
 Obs_threshold_Distance_side = 70 # 70 cm
@@ -88,9 +88,9 @@ TOLERANCE_FINER = 10 #cm
 
 
 xmin = 0
-xmax = 50
+xmax = 500
 ymin = 0
-ymax = 50
+ymax = 500
 
-target_region_d = 70
+target_region_d = 50
 

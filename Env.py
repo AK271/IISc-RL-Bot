@@ -3,6 +3,7 @@
 """
 import math
 import random
+from re import M
 import numpy as np
 import copy
 from   Robot_dd import differential_drive_robot
@@ -26,7 +27,8 @@ class Env(object):
             #for Vl in configuration.Vr_l:               
                 #self.actions.append([Vr, Vl])
                 
-        self.actions = [[-0.8, 0.8], [0.8, -0.8], [0.5, 0.8], [0.8, 0.8], [0.8, 0.5], [2.0, 2.0], [0.5, 1.0], [1.0, 0.5]]
+        # self.actions = [[-0.8, 0.8], [0.8, -0.8], [0.5, 0.8], [0.8, 0.8], [0.8, 0.5], [2.0, 2.0], [0.5, 1.0], [1.0, 0.5]]
+        self.actions = [[-5,5], [5,-5],[3,5], [5,5],[5,3],[10,10],[1,5],[5,1]]
         self.total_actions= len(self.actions)       
         """ Definitin of the state Space """   
         self.states = []           
@@ -53,7 +55,7 @@ class Env(object):
         self.Last_Action_id   = 0   # stop
         self.Target_last_Dist = 0
         self.target_reg       = 1
-        self.robot_collided   = False
+        self.is_robot_collided   = False
         self.is_success       = False
 
         #self.Non_safe_region   = True
@@ -192,7 +194,7 @@ class Env(object):
         self.Target_last_Dist = Dist
         
         # if self.robot.is_robot_collided() :           
-        #     self.robot_collided = True
+        #     self.is_robot_collided = True
         
         # if self.robot.obs_region[0]==1:
         #     Flag_L_Side = True
@@ -301,70 +303,133 @@ class Env(object):
     def get_Target_position(self):
         return self.robot.target_position() 
 
-    def calculate_reward_new(self, lastState, newstae, lastDistTarget, newdist, lastTarget_Ang):
+    def calculate_reward_new(self, lastState, newstate, lastDistTarget, newdist, lastTarget_Ang):
         
-        log_and_display('S(t): ' + str(lastState)+' --> S(t+1): ' + str(newstae))
+        log_and_display('S(t): ' + str(lastState)+' --> S(t+1): ' + str(newstate))
         Reg_LastState=""
         Reg_NewState=""
         reward=-1
         
         robot_coll   =  self.is_robot_collided_()
         targetReached = self.is_Target_reached_()
-        if robot_coll:
-           log_and_display('Penalty: Collision with the robot , terminating')
-           reward= -50 #configuration.Reward_Failleur
+        
+        No = 0
+        if newstate[0]:
+            No+=1
+        if newstate[1]:
+            No+=1
+        if newstate[2]:
+            No+=1
+        if newstate[3]:
+            No+=1
+        if newstate[4]:
+            No+=1
+        if newstate[5]:
+            No+=1
+        if newstate[6]:
+            No+=1
+        if newstate[7]:
+            No+=1
+        
+        safe_new = newstate[6]
+        if safe_new:
+            alpha = 0
+        else:
+            alpha = -1
 
+
+        if newstate[0]==True:
+            beta = 0
+        else:
+            beta = -1
+
+        del_d = lastDistTarget - newdist
+
+        target_Ang = self.get_Target_Angle()
+        
+        if del_d!=0:
+            sigma = 0
+        elif del_d ==0:
+            if lastTarget_Ang-target_Ang <= lastTarget_Ang:
+                sigma = 1
+            elif lastTarget_Ang- target_Ang > lastTarget_Ang:
+                sigma = -1
+
+        M = 50
         if targetReached:
-           log_and_display('Reward: Target achieved Thanks !!!!!!!!')
-           reward = 50 # configuration.Reward_GOAL_ACHIEVED
+            n = M
+        elif robot_coll:
+            n = -M
+        else:
+            n = 0
+            
         
-        if not robot_coll and not targetReached: # 
-           target_Ang = self.get_Target_Angle()
            
-           if target_Ang  >  89:
-               target_Ang =  89
-           if target_Ang  < -89:
-               target_Ang = -89
+        if target_Ang  >  90:
+            target_Ang =  90
+        if target_Ang  < -90:
+            target_Ang = -90
+
+        reward = alpha*(No+beta) + math.cos(math.radians(target_Ang)) *(sigma + ((-del_d)/1+No)) + n
+        print("------------------------------------------")
+        print("REWARD: "+str(reward))
+        return reward, robot_coll, targetReached
+
+      #   if robot_coll:
+      #      log_and_display('Penalty: Collision with the robot , terminating')
+      #      reward= -50 #configuration.Reward_Failleur
+
+      #   if targetReached:
+      #      log_and_display('Reward: Target achieved Thanks !!!!!!!!')
+      #      reward = 50 # configuration.Reward_GOAL_ACHIEVED
+        
+      #   if not robot_coll and not targetReached: # 
+      #      target_Ang = self.get_Target_Angle()
+           
+      #      if target_Ang  >  89:
+      #          target_Ang =  89
+      #      if target_Ang  < -89:
+      #          target_Ang = -89
                
-           safe_new = newstae[6]
-           x = 0
-           num_obs_reg = 0
-           Dist= lastDistTarget - newdist
-           if safe_new:# safe 
-              reward = math.cos(math.radians(target_Ang)) * (Dist) 
-              if Dist == 0 :
-                 if lastTarget_Ang - target_Ang <= lastTarget_Ang : # rotate to target direction
-                    reward = math.cos(math.radians(target_Ang)) 
-                 else :
-                    reward = -math.cos(math.radians(target_Ang))  
+      #      safe_new = newstae[6]
+      #      x = 0
+      #      num_obs_reg = 0
+      #      Dist= lastDistTarget - newdist
+      #      if safe_new:# safe 
+      #         reward = math.cos(math.radians(target_Ang)) * (Dist) 
+      #         if Dist == 0 :
+      #            if lastTarget_Ang - target_Ang <= lastTarget_Ang : # rotate to target direction
+      #               reward = math.cos(math.radians(target_Ang)) 
+      #            else :
+      #               reward = -math.cos(math.radians(target_Ang))  
                     
-           else: # note safe         
-              x = -1
-              y = 1
-              if newstae[0]:
-                     y=0
-              for i in range(0,5):
-                 if newstae[i]:
-                    num_obs_reg += 1
-              reward = - num_obs_reg + y + (math.cos(math.radians(target_Ang))*(Dist) / (num_obs_reg +1))
-              if Dist == 0 :
-                 if lastTarget_Ang - target_Ang <= lastTarget_Ang: # rotate to target direction
-                    reward = -num_obs_reg + y + (math.cos(math.radians(target_Ang))/ (num_obs_reg +1)) 
-                 else :
-                    reward = -num_obs_reg + y - math.cos(math.radians(target_Ang))
+      #      else: # note safe         
+      #         x = -1
+      #         y = 1
+      #         if newstae[0]:
+      #                y=0
+      #         for i in range(0,5):
+      #            if newstae[i]:
+      #               num_obs_reg += 1
+      #         reward = - num_obs_reg + y + (math.cos(math.radians(target_Ang))*(Dist) / (num_obs_reg +1))
+      #         if Dist == 0 :
+      #            if lastTarget_Ang - target_Ang <= lastTarget_Ang: # rotate to target direction
+      #               reward = -num_obs_reg + y + (math.cos(math.radians(target_Ang))/ (num_obs_reg +1)) 
+      #            else :
+      #               reward = -num_obs_reg + y - math.cos(math.radians(target_Ang))
            
-           print('---------------------------')
-           print('Reward:  ',reward)   
-           print('dist:  ',Dist)             
-           print('Thitha last:  ',lastState[5])
-           print('Thitha new:  ', newstae[5])
-           print('number Of region with obs:  ',num_obs_reg)
-           print("cos of target : "+str(math.cos(math.radians(target_Ang)))+", distance :"+ str(Dist))
-           print('---------------------------')
-           log_and_display('Reward: ' + str(reward))
+        #    print('---------------------------')
+        #    print('Reward:  ',reward)   
+        #    print('dist:  ', del_d)             
+        #    print('Thitha last:  ',lastState[5])
+        #    print('Thitha new:  ', newstate[5])
+        #    #print('number Of region with obs:  ',num_obs_reg)
+        #    print("cos of target : "+str(math.cos(math.radians(target_Ang)))+", distance :"+ str(del_d))
+        #    print('---------------------------')
+        #    log_and_display('Reward: ' + str(reward))
            
         
-        return reward ,robot_coll, targetReached     
+        # return reward ,robot_coll, targetReached     
             
             
         
@@ -534,7 +599,7 @@ class Env(object):
         self.newState = self.get_current_state()  # this fuction will update 'Last_state' and 'current_state'         
         reward, is_coll, is_success = self.calculate_reward_new(self.current_state, self.newState, lastDist, self.Target_last_Dist,target_Ang)
        
-        self.robot_collided = is_coll
+        self.is_robot_collided = is_coll
         self.is_success    = is_success
         
         self.current_state = self.newState

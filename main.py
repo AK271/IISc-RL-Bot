@@ -16,27 +16,27 @@ import numpy as np
 x_vals = []
 AVRrewar = []
 AVRStep  =[]
-def animate(i):
+# def animate(i):
 
-    ax = plt.gca()
-    line1, line2 = ax.lines
+#     ax = plt.gca()
+#     line1, line2 = ax.lines
 
-    line1.set_data(x_vals, AVRrewar)
-    line2.set_data(x_vals, AVRStep)
+#     line1.set_data(x_vals, AVRrewar)
+#     line2.set_data(x_vals, AVRStep)
 
-    xlim_low, xlim_high = ax.get_xlim()
-    ylim_low, ylim_high = ax.get_ylim()
+#     xlim_low, xlim_high = ax.get_xlim()
+#     ylim_low, ylim_high = ax.get_ylim()
 
-    ax.set_xlim(0, (x_vals.max() + 5))
+#     ax.set_xlim(0, (x_vals.max() + 5))
 
-    y1max = AVRrewar.max()
-    y2max = AVRStep.max()
-    current_ymax = y1max if (y1max > y2max) else y2max
+#     y1max = AVRrewar.max()
+#     y2max = AVRStep.max()
+#     current_ymax = y1max if (y1max > y2max) else y2max
 
-    y1min = AVRrewar.min()
-    y2min = 0 # AVRStep.min()
-    current_ymin = y1min if (y1min < y2min) else y2min
-    ax.set_ylim((current_ymin - 5), (current_ymax + 5))
+#     y1min = AVRrewar.min()
+#     y2min = 0 # AVRStep.min()
+#     current_ymin = y1min if (y1min < y2min) else y2min
+#     ax.set_ylim((current_ymin - 5), (current_ymax + 5))
     
      
 def plot_results(self, save,reward):
@@ -88,8 +88,8 @@ def status(title):
     print("------------------------> ")
     
 print("====================< Main fuction: starts >==================")
-print("Num_state : " + str(env.total_states))
-print("Num_actions : " + str(env.total_actions))
+print("Total number of states : " + str(env.total_states))
+print("Total number of actions : " + str(env.total_actions))
 print("Max Episodes: " + str(configuration.NUM_EPISODES))
 print("Max Actions/Episodes: " + str(configuration.NUM_MAX_ACTIONS))
 print("Discount: " + str(configuration.DISCOUNT))
@@ -178,17 +178,17 @@ if train_mode==True:
             f2.write("{0},{1},{2}\n".format(x,r,s)) # save index x
             f2.close()
             
-            ani = FuncAnimation(plt.gcf(), animate, interval=10)
+            # ani = FuncAnimation(plt.gcf(), animate, interval=10)
 
-            plt.legend()
-            plt.tight_layout()
-            plt.show()
+            # plt.legend()
+            # plt.tight_layout()
+            # plt.show()
 
         episodes -= 1
         cont     += 1
               
         if robot_collision :
-            print('Simulation failled. Terminating ....')
+            print('Simulation failled due to collision of bot. Terminating ....')
         if success and total_steps == configuration.MIN_ACTIONS_EXPECTED and total_explorations == 0 and episode_num > configuration.MIN_EPISODES_TO_RUN:
             print('Optimal moves learnt. Terminating training. Now run agent with epsilon as 0.')
             break

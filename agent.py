@@ -256,7 +256,7 @@ class agent_(object):
         print('Current state : ',Current_staten)
         print('Q-Table : ', self.q_table[current_state_ID])
         action_id_ = np.argmax(self.q_table[current_state_ID])          
-        print('The best ation : ', action_id_)
+        print('The best action : ', action_id_)
         return action_id_
    
     def update_q_table(self, state_, action, reward, state_new_):

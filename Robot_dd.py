@@ -24,14 +24,14 @@ class differential_drive_robot(object):
 
 
         #coordinates of target
-        self.target_x = 25
-        self.target_y = 20
+        self.target_x = 480
+        self.target_y = 480
 
         self.l = 10 #length of robot
 
         #list of coordinates containing obstacles
-        self.obstacles = Obstacle(20,20,40,20,20,40,40,40)
-        self.obs_region = [0,0,0,0,0]
+        self.obstacles = Obstacle(200,200,350,200,200,350,350,350)
+        #self.obs_region = [0,0,0,0,0]
 
 
     # def det_region_of_obstacle(self):
@@ -170,14 +170,6 @@ class differential_drive_robot(object):
     def target_position(self):
         '''returns (x,y) of target as array'''
         return {self.target_x, self.target_y}
-
-    def bot_position(self):
-        #returns (x,y) of bot as array
-        return {self.bot_x, self.bot_y}
-
-    def target_position(self):
-        '''returns (x,y) of target as array'''
-        return {self.target_x, self.target_y}
     
         
     def restart_new_episode(self):
@@ -187,13 +179,14 @@ class differential_drive_robot(object):
         self.bot_theta = random.randrange(0,359)
 
         #reset the position of target
-        self.target_x = 25
-        self.target_y = 20
+        self.target_x = 480
+        self.target_y = 480
 
 
     def get_Dist_Target(self):
         d = math.sqrt((self.target_x-self.bot_x)**2 + (self.target_y-self.bot_y)**2)
-        return round(d*100)
+        return d
+        #return round(d*100)
 
     def is_Target_reached(self):
         if(self.get_Dist_Target()<= configuration.TOLERANCE):
@@ -208,7 +201,8 @@ class differential_drive_robot(object):
         obs = obss[0:3]
         print("Obstacle states: ", obs)
         for i in obs:
-            if i<=10 and i>5:
+            #if i<=10 and i>5:
+            if i<=5:
                 collided = True
         return collided
 
@@ -258,7 +252,7 @@ class differential_drive_robot(object):
                     elif angle_wrt_bot<-30 and angle_wrt_bot>=-90:
                         U_leftSide = min(U_leftSide, i)
 
-            sensor = np.array([US_F, US_R, US_L, U_RightSide, U_leftSide])
+        sensor = np.array([US_F, US_R, US_L, U_RightSide, U_leftSide])
             # for k in sensor:
             #     if k!=math.inf:
             #         k = round(k*100)
