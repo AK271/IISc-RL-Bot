@@ -1,3 +1,4 @@
+from audioop import add
 from re import L
 import sys
 import numpy as np
@@ -226,10 +227,17 @@ class differential_drive_robot(object):
             # temp = pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4))
             # if temp!=None:
             #     pts.append(temp)
+            
 
             pts = [y for x in [self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3)] for y in x]
             pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4)] for y in x]
             pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4)] for y in x]
+
+            # boundaries
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, configuration.xmin, configuration.ymin, configuration.xmax, configuration.ymin)] for y in x]
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, configuration.xmax, configuration.ymin, configuration.xmax, configuration.xmax)] for y in x]
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, configuration.xmin, configuration.ymin, configuration.xmin, configuration.ymax)] for y in x]
+            pts = [y for x in [pts, self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, configuration.xmin, configuration.ymax, configuration.xmax, configuration.ymax)] for y in x]
             
             #print(pts)
             if len(pts)!=None:
@@ -309,7 +317,7 @@ class differential_drive_robot(object):
 
     def Move_robot(self, Vl, Vr):
         w = (Vr-Vl)/self.l 
-        del_t = 1 #100 ms
+        del_t = 1000 #100 ms
         rot_angle = w * del_t
 
         rot_mat_r = np.array([[np.cos(rot_angle), -np.sin(rot_angle), 0],
@@ -324,10 +332,16 @@ class differential_drive_robot(object):
 
         disp_mat = np.array([[self.bot_x-ICC[0]],[self.bot_y-ICC[1]],[self.bot_theta]])
         add_mat = np.array([[ICC[0]],[ICC[1]],[w*del_t]])
+        print(disp_mat)
+        print(add_mat)
 
         res = (rot_mat_r @ disp_mat) + add_mat
+        print(res)
 
         self.bot_x = res[0][0]
         self.bot_y = res[1][0]
         self.bot_theta = res[2][0]
+        print(self.bot_x)
+        print(self.bot_y)
+        print(self.bot_theta)
 

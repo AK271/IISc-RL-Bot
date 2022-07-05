@@ -6,6 +6,8 @@ import os
 import time
 import configuration
 from Env import Env
+import Robot_dd
+import matplotlib.pyplot as plt
 
 class agent_(object):
     def __init__(self,env: Env,agent_id,training, epsilon, q_init_val, discount, learn_rate):
@@ -22,6 +24,8 @@ class agent_(object):
         
         self.current_state = []  # the currente state
         self.total_explorations = 0
+
+        self.robot = Robot_dd.differential_drive_robot()
     
     def init_qtable_propos_Alg(self):         
         """self.q_table =np.zeros((self.env.total_states, self.env.total_actions))
@@ -297,15 +301,26 @@ class agent_(object):
     def execute_episode_qlearn(self, max_steps: int):
         """execute one learning episode.
         """
+        
         total_reward = 0
         total_steps = 0
         
         robotColl   = self.env.is_robot_collided_()
         trgetreched = self.env.is_Target_reached_()
 
-        
+        plt.show()
         while max_steps > 0 and not robotColl and not trgetreched:
              
+                
+              
+              x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.robot.obstacles.x1, self.robot.obstacles.x2, self.robot.obstacles.x3, self.robot.obstacles.x4, self.robot.bot_x, self.robot.target_x]
+              y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.robot.obstacles.y1, self.robot.obstacles.y2, self.robot.obstacles.y3, self.robot.obstacles.y4, self.robot.bot_y, self.robot.target_y]
+              plt.cla()
+              plt.scatter(x_plt, y_plt)
+              plt.title("Step "+str(max_steps))
+              plt.draw()
+              plt.pause(0.0001)
+              
               
               action_id         =self.select_action(self.current_state)
               reward, new_state = self.execute_action(action_id)   # and get the newState

@@ -117,6 +117,7 @@ if train_mode==True:
     avstep=[]
     x=0
     agent.init_qtable_propos_Alg() # initialize Q-Table by using the proposed Algorithms
+
     while episodes > 0:
         
         agent.reset()
