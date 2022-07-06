@@ -9,6 +9,9 @@ import configuration
 from collections import namedtuple
 import random
 
+import matplotlib.pyplot as plt
+from scipy import integrate
+
 Obstacle = namedtuple('Obstacle', ['x1','y1','x2','y2','x3','y3','x4','y4'])
 
 class differential_drive_robot(object):
@@ -315,33 +318,91 @@ class differential_drive_robot(object):
         dim = np.array([configuration.xmin,configuration.xmax,configuration.ymin,configuration.ymax])
         return dim
 
-    def Move_robot(self, Vl, Vr):
-        w = (Vr-Vl)/self.l 
-        del_t = 1000 #100 ms
-        rot_angle = w * del_t
+    def diffdrive(self, v_r, v_l):
+    # straight line
+        x = self.bot_x
+        y = self.bot_y
+        theta = self.bot_theta
+        t = 1 #100ms
+        l = self.l
 
-        rot_mat_r = np.array([[np.cos(rot_angle), -np.sin(rot_angle), 0],
-                                 [np.sin(rot_angle), np.cos(rot_angle) ,   0 ],
-                                 [0,                 0 ,                   1]])  
-
-        if Vl==Vr:
-            R = sys.maxsize
+        # l = 0.5
+        # x, y, theta = 1.5, 2.0, (np.pi)/2.0
+        # t = 1
+        if (v_l == v_r):
+            theta_n = theta
+            x_n = x + (v_l * t * np.cos(theta))
+            y_n = y + (v_l * t * np.sin(theta))
+    # circular motion
         else:
-            R = (self.l/2)* ((Vl+Vr)/(Vl-Vr))
-        ICC = [self.bot_x-(R*np.sin(self.bot_theta)), self.bot_y+(R*np.cos(self.bot_theta))]
+    # Calculate the radius
+            R = l/2.0 * ((v_l + v_r) / (v_r - v_l))
+    # computing center of curvature
+            ICC_x = x - R * np.sin(theta)
+            ICC_y = y + R * np.cos(theta)
+    # compute the angular velocity
+            omega = (v_r - v_l) / l
+    # computing angle change
+            dtheta = omega * t
+    # forward kinematics for differential drive
+            x_n = np.cos(dtheta)*(x-ICC_x) - np.sin(dtheta)*(y-ICC_y) + ICC_x
+            y_n = np.sin(dtheta)*(x-ICC_x) + np.cos(dtheta)*(y-ICC_y) + ICC_y
+            theta_n = theta + dtheta
 
-        disp_mat = np.array([[self.bot_x-ICC[0]],[self.bot_y-ICC[1]],[self.bot_theta]])
-        add_mat = np.array([[ICC[0]],[ICC[1]],[w*del_t]])
-        print(disp_mat)
-        print(add_mat)
+        self.bot_x = x_n
+        self.bot_y = y_n
+        self.bot_theta = theta_n
+        print(x_n)
+        print(y_n)
+        print(theta_n)
+        #return x_n, y_n, theta_n
 
-        res = (rot_mat_r @ disp_mat) + add_mat
-        print(res)
 
-        self.bot_x = res[0][0]
-        self.bot_y = res[1][0]
-        self.bot_theta = res[2][0]
-        print(self.bot_x)
-        print(self.bot_y)
-        print(self.bot_theta)
+    # def vdp1(t, y):
+    #     return np.array([y[1], (1 - y[0]**2)*y[1] - y[0]])
+    
+    #def Move_robot(self, Vl, Vr):
+    #     w = (Vr-Vl)/self.l 
+    #     del_t = 1000 #100 ms
+    #     rot_angle = w * del_t
 
+    #     rot_mat_r = np.array([[np.cos(rot_angle), -np.sin(rot_angle), 0],
+    #                              [np.sin(rot_angle), np.cos(rot_angle) ,   0 ],
+    #                              [0,                 0 ,                   1]])  
+
+    #     if Vl==Vr:
+    #         R = sys.maxsize
+    #     else:
+    #         R = (self.l/2)* ((Vl+Vr)/(Vl-Vr))
+    #     ICC = [self.bot_x-(R*np.sin(self.bot_theta)), self.bot_y+(R*np.cos(self.bot_theta))]
+
+    #     disp_mat = np.array([[self.bot_x-ICC[0]],[self.bot_y-ICC[1]],[self.bot_theta]])
+    #     add_mat = np.array([[ICC[0]],[ICC[1]],[w*del_t]])
+    #     print(disp_mat)
+    #     print(add_mat)
+
+    #     res = (rot_mat_r @ disp_mat) + add_mat
+    #     print(res)
+
+    #     t0, t1 = 0, del_t                # start and end
+    #     t = np.linspace(t0, t1, 100)  # the points of evaluation of solution
+    #     y0 = res                  # initial value
+    #     new_pos = np.zeros((len(t), len(y0)))   # array for solution
+    #     new_pos[0, :] = y0
+    #     r = integrate.ode(self.vdp1).set_integrator("dopri5")  # choice of method
+    #     r.set_initial_value(y0, t0)   # initial values
+    #     for i in range(1, t.size):
+    #         new_pos[i, :] = r.integrate(t[i]) # get one more value, add it to the array
+    #     if not r.successful():
+    #         raise RuntimeError("Could not integrate")
+    #     plt.plot(t, new_pos)
+    #     plt.show()
+
+    #     self.bot_x = new_pos[0][0]
+    #     self.bot_y = new_pos[1][0]
+    #     self.bot_theta = new_pos[2][0]
+    #     print(self.bot_x)
+    #     print(self.bot_y)
+    #     print(self.bot_theta)
+
+    

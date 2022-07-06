@@ -595,7 +595,8 @@ class Env(object):
         action_ = self.actions[action_id_]   
         target_Ang = self.get_Target_Angle()
         self.Last_Action_id = action_id_
-        self.robot.Move_robot(action_[0],action_[1])  # its duration is 100 ms                            
+        self.robot.diffdrive(action_[0],action_[1])  # its duration is 100 ms  
+        print("New coordinates : "+str(self.robot.bot_x)+" || "+str(self.robot.bot_y)+" || "+str(self.robot.bot_theta))                          
         self.newState = self.get_current_state()  # this fuction will update 'Last_state' and 'current_state'         
         reward, is_coll, is_success = self.calculate_reward_new(self.current_state, self.newState, lastDist, self.Target_last_Dist,target_Ang)
        
