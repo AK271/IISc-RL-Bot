@@ -45,7 +45,7 @@ Reward_DEFAULT       = -1
 NUM_EPISODES        = 2
 MIN_EPISODES_TO_RUN = 2
 # Number of max actionso execute an episode, so terminate episode when exceed this number
-NUM_MAX_ACTIONS     = 2000
+NUM_MAX_ACTIONS     = 1000
 # Least actions needed to achieve the goal
 MIN_ACTIONS_EXPECTED = 5
 
@@ -92,5 +92,5 @@ xmax = 500
 ymin = 0
 ymax = 500
 
-target_region_d = 50
+target_region_d = 10
 

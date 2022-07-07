@@ -24,8 +24,6 @@ class agent_(object):
         
         self.current_state = []  # the currente state
         self.total_explorations = 0
-
-        self.robot = Robot_dd.differential_drive_robot()
     
     def init_qtable_propos_Alg(self):         
         """self.q_table =np.zeros((self.env.total_states, self.env.total_actions))
@@ -313,8 +311,8 @@ class agent_(object):
              
                 
               
-              x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.robot.obstacles.x1, self.robot.obstacles.x2, self.robot.obstacles.x3, self.robot.obstacles.x4, self.robot.bot_x, self.robot.target_x]
-              y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.robot.obstacles.y1, self.robot.obstacles.y2, self.robot.obstacles.y3, self.robot.obstacles.y4, self.robot.bot_y, self.robot.target_y]
+              x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.x1, self.env.robot.obstacles.x2, self.env.robot.obstacles.x3, self.env.robot.obstacles.x4, self.env.robot.bot_x, self.env.robot.target_x]
+              y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.y1, self.env.robot.obstacles.y2, self.env.robot.obstacles.y3, self.env.robot.obstacles.y4, self.env.robot.bot_y, self.env.robot.target_y]
               plt.cla()
               plt.scatter(x_plt, y_plt)
               plt.title("Step "+str(max_steps))

@@ -211,8 +211,6 @@ class differential_drive_robot(object):
         return collided
 
     def get_Obs_State(self):
-        center_of_ob_x = self.obstacles.x2 - self.obstacles.x1
-        center_of_ob_y = self.obstacles.y4 - self.obstacles.y1
         r = self.get_Dist_Target()
 
         sensor_val = np.array([])  
