@@ -23,11 +23,6 @@ class Env(object):
         self.robot = differential_drive_robot()
                                      
         """ Actions Space whithout move back: """         
-        #for Vr in configuration.Vr_l:
-            #for Vl in configuration.Vr_l:               
-                #self.actions.append([Vr, Vl])
-                
-        # self.actions = [[-0.8, 0.8], [0.8, -0.8], [0.5, 0.8], [0.8, 0.8], [0.8, 0.5], [2.0, 2.0], [0.5, 1.0], [1.0, 0.5]]
         self.actions = [[-5,5], [5,-5],[3,5], [5,5],[5,3],[10,10],[1,5],[5,1]]
         self.total_actions= len(self.actions)       
         """ Definitin of the state Space """   
@@ -102,9 +97,6 @@ class Env(object):
        else:
           return False
     
-    # def startSimulation(self):
-    #     self.robot.start_sim()
-   
     def is_safe_region(self, Flag_F,Flag_R,Flag_L,R_side, L_side, targ_region,targ_dist, obs_F,obs_R,obs_L, obs_Rside, obs_Lside): 
             # Non safe region defined by tha fact that the robot and target are in the same derection       
             safe_reg =True                       
@@ -116,24 +108,11 @@ class Env(object):
             elif targ_region == 2 or targ_region == 8 or targ_region == 10:
                   if Flag_R and  targ_dist > obs_R and obs_R >= 0 :              
                      safe_reg = False
-                  """elif R_side and  targ_dist > obs_Rside and obs_Rside >= 0 :
-                      safe_reg = False"""
-            
+                  
             elif targ_region == 3 or targ_region == 4 or targ_region == 9:
                   if Flag_L and targ_dist > obs_L and obs_L >= 0 : 
                        safe_reg = False 
-                  """elif L_side and  targ_dist > obs_Lside and obs_Lside >= 0 :
-                      safe_reg = False"""
-                 
-            """elif targ_region == 10:
-                if R_side  and targ_dist > obs_Rside and obs_Rside > 0 :              
-                   safe_reg = False  
-                   
-            elif targ_region == 9:
-                if L_side  and targ_dist > obs_Lside and obs_Lside > 0 :              
-                   safe_reg = False"""
-            
-                           
+                  
             return safe_reg
     
    
@@ -192,21 +171,7 @@ class Env(object):
             getCloser2T=True
         
         self.Target_last_Dist = Dist
-        
-        # if self.robot.is_robot_collided() :           
-        #     self.is_robot_collided = True
-        
-        # if self.robot.obs_region[0]==1:
-        #     Flag_L_Side = True
-        # if self.robot.obs_region[1] == 1:
-        #     Flag_L = True
-        # if self.robot.obs_region[2] == 1:
-        #     Flag_F = True
-        # if self.robot.obs_region[3] == 1:
-        #     Flag_R = True
-        # if self.robot.obs_region[4] == 1:
-        #     Flag_R_Side = True
-        
+
         if Obs_f  <= configuration.Obs_threshold_Distance:
            Flag_F=True
         if Obs_r  <= configuration.Obs_threshold_Distance:
@@ -275,10 +240,6 @@ class Env(object):
              self.target_reg = 9  
              
     
-        """if thit_target < -10 and thit_target >= -30:
-              self.target_reg = 5
-        if thit_target <= 30 and thit_target > 10:
-              self.target_reg = 7 """     
               
         
         
@@ -375,222 +336,8 @@ class Env(object):
         print("REWARD: "+str(reward))
         return reward, robot_coll, targetReached
 
-      #   if robot_coll:
-      #      log_and_display('Penalty: Collision with the robot , terminating')
-      #      reward= -50 #configuration.Reward_Failleur
-
-      #   if targetReached:
-      #      log_and_display('Reward: Target achieved Thanks !!!!!!!!')
-      #      reward = 50 # configuration.Reward_GOAL_ACHIEVED
-        
-      #   if not robot_coll and not targetReached: # 
-      #      target_Ang = self.get_Target_Angle()
-           
-      #      if target_Ang  >  89:
-      #          target_Ang =  89
-      #      if target_Ang  < -89:
-      #          target_Ang = -89
-               
-      #      safe_new = newstae[6]
-      #      x = 0
-      #      num_obs_reg = 0
-      #      Dist= lastDistTarget - newdist
-      #      if safe_new:# safe 
-      #         reward = math.cos(math.radians(target_Ang)) * (Dist) 
-      #         if Dist == 0 :
-      #            if lastTarget_Ang - target_Ang <= lastTarget_Ang : # rotate to target direction
-      #               reward = math.cos(math.radians(target_Ang)) 
-      #            else :
-      #               reward = -math.cos(math.radians(target_Ang))  
-                    
-      #      else: # note safe         
-      #         x = -1
-      #         y = 1
-      #         if newstae[0]:
-      #                y=0
-      #         for i in range(0,5):
-      #            if newstae[i]:
-      #               num_obs_reg += 1
-      #         reward = - num_obs_reg + y + (math.cos(math.radians(target_Ang))*(Dist) / (num_obs_reg +1))
-      #         if Dist == 0 :
-      #            if lastTarget_Ang - target_Ang <= lastTarget_Ang: # rotate to target direction
-      #               reward = -num_obs_reg + y + (math.cos(math.radians(target_Ang))/ (num_obs_reg +1)) 
-      #            else :
-      #               reward = -num_obs_reg + y - math.cos(math.radians(target_Ang))
-           
-        #    print('---------------------------')
-        #    print('Reward:  ',reward)   
-        #    print('dist:  ', del_d)             
-        #    print('Thitha last:  ',lastState[5])
-        #    print('Thitha new:  ', newstate[5])
-        #    #print('number Of region with obs:  ',num_obs_reg)
-        #    print("cos of target : "+str(math.cos(math.radians(target_Ang)))+", distance :"+ str(del_d))
-        #    print('---------------------------')
-        #    log_and_display('Reward: ' + str(reward))
-           
-        
-        # return reward ,robot_coll, targetReached     
-            
-            
-        
-    # def calculate_reward(self, lastState,newstae, lastDistTarget):
-    #     """
-    #      Implements the reward strategy, returns reward, is_success or failed
-                 
-    #     """ 
-    #     log_and_display('S(t): ' + str(lastState)+' --> S(t+1): ' + str(newstae))
-        
-    #     #obs= self.robot.get_Obs_State()
-    #     #dist_targ=self.robot.get_Dist_Target()
-        
-    #     T_lastState = lastState[5]
-    #     #Last_reg_T_lastState = lastState[6]
-        
-    #     T_newstae  = newstae[5]
-    #     #Last_reg_T_newstae  = newstae[6]
-        
-    #     reward = configuration.Reward_DEFAULT  
-        
-    #     robot_coll   =  self.is_robot_collided_()
-    #     targetReached = self.is_Target_reached_()
-        
-    #     # check if the same state 
-    #     state_= ([lastState[i] == newstae[i] for i in range(len(newstae))])
-    #     is_the_same_state = True      
-    #     for x in state_ :
-    #         if not  x :
-    #             is_the_same_state = False
-                       
-    #     if is_the_same_state:   # we should encorage the robot to enhence its behevior
-    #        reward = -3          #configuration.Reward_DEFAULT
-    #        log_and_display('Penalty: still with the same State Reward_DEFAULT : -3  ')          
-        
-   
-    #     Reg_LastState=""
-    #     Reg_NewState=""
- 
-    #     safe     = lastState[6]
-    #     safe_new = newstae[6]
-  
-    #     if safe:
-    #         Reg_LastState="SR"
-    #     else:
-    #         Reg_LastState="NSR"        
-    #     if  safe_new:
-    #         Reg_NewState="SR"
-    #     else:
-    #         Reg_NewState="NSR"        
-        
-    #     if lastState[0] and lastState[1] and lastState[2] and lastState[3] and lastState[4]:         
-    #        if lastState[5] == 1 or lastState[5] == 2 or  lastState[5] == 3 or  lastState[5] == 4 or lastState[5] == 5 or lastState[5] == 6 or  lastState[5] == 7 or lastState[5] == 8 :   
-    #         Reg_LastState="Blocking_R"           
-  
-    #     if  newstae[0] and newstae[1] and newstae[2] and newstae[3] and newstae[4]:
-    #          if newstae[5] == 1 or newstae[5] == 2 or  newstae[5] == 3 or  newstae[5] == 4 or newstae[5] == 5 or newstae[5] == 6 or  newstae[5] == 7 or newstae[5] == 8 : 
-    #            Reg_NewState="Blocking_R"
-           
-    #     #SR ----> NSR
-    #     if Reg_LastState == "SR" and Reg_NewState == "NSR" :
-    #        #if T_lastState== 1 or T_lastState==2 or T_lastState ==3:
-    #         #  if T_newstae == 4 or T_newstae == 5 or T_newstae == 6 or T_newstae == 7 or T_newstae == 8 :             
-    #        if newstae[8]:     
-    #              reward= configuration.Reward_SR_NSR_rech_T
-    #              log_and_display('Penalty : Moved from SR to NSR while approaching target: '+ str(reward))
-    #        elif T_lastState  == 10 or T_lastState == 9 :
-    #             if T_newstae != 10 and T_newstae  != 9 :
-    #                 reward= configuration.Reward_SR_NSR_rech_T
-    #                 log_and_display('Small Penalty : Moved from SR to NSR approaching target: '+ str(reward))
-    #        else :
-    #           reward= configuration.Reward_SR_NSR
-    #           log_and_display('Penalty Big: Moved from SR to NSR: '+ str(reward))        
-    #     # SR --->Blocking_R or  
-    #     elif Reg_LastState == "SR" and Reg_NewState == "Blocking_R" : ############## redefine this
-    #        if T_newstae==5 or T_newstae==6 or T_newstae== 7 :
-    #            reward= configuration.Reward_SR_SR
-    #            log_and_display('Penalty : Moved from SR to Blocking_R but apraching to target: '+ str(reward))
-    #        else :
-    #            reward= configuration.Reward_SR_Blocking_R
-    #            log_and_display('Penalty hight: Moved from SR to Blocking_R: '+ str(reward))
-    #     ## SR---->SR    
-    #     elif Reg_LastState == "SR" and Reg_NewState == "SR" :
-           
-    #        if T_lastState  == 10 or T_lastState == 9 :
-    #            if T_newstae == 1 or T_newstae == 5 or T_newstae == 6 or T_newstae == 7 :              
-    #                reward= configuration.Reward_SR_SR_enh + 2
-    #                log_and_display('reward Big: Moved from back pos to SR in front of pos while approaching target: '+ str(reward))
-    #        elif newstae[8]: 
-    #             reward= configuration.Reward_SR_SR_enh
-    #             log_and_display('reward : Moved from SR to SR while approaching target: '+ str(reward))
-          
-    #        else:## mouve in safe region without minimization 
-    #               reward= configuration.Reward_SR_SR
-    #               log_and_display('reward: Moved from SR to SR without distance minimization: '+ str(reward))                 
-              
-                                                   
-    #     #NSR_SR or NSR_NSR or NSR_Bloking_R
-    #     if Reg_LastState == "NSR" :           
-    #        if Reg_NewState == "NSR" :
-    #           if newstae[8]:              
-    #                 reward= configuration.Reward_NSR_NSR_enh
-    #                 log_and_display('Small Penalty : Moved from NSR to NSR while approaching target: '+ str(reward))
-              
-    #           else :
-    #                  reward= configuration.Reward_NSR_NSR 
-    #                  log_and_display('Penalty : Moved from NSR to NSR: '+ str(reward))   
-                     
-    #        elif Reg_NewState == "SR" :              
-    #              if newstae[8]:              
-    #                 reward= configuration.Reward_NSR_SR_enh
-    #                 log_and_display('Big reward : Moved from NSR to SR while approaching target: '+ str(reward))                 
-    #              else :
-    #                 reward= configuration.Reward_NSR_SR
-    #                 log_and_display('reward : Moved from NSR to SR: '+ str(reward))           
-    #        elif Reg_NewState == "Blocking_R" :
-    #           reward= configuration.Reward_Blocking_R
-    #           log_and_display('Hight Penalty : Moved from NSR to Blocking_R: '+ str(reward))
-                     
-    #     #NSR_Bloking_R_SR or NSR_Bloking_R_NSR or NSR_Bloking_R to NSR_Bloking_R
-    #     if Reg_LastState == "Blocking_R" :
-    #        if Reg_NewState == "SR" :
-    #           if T_newstae == 5 or T_newstae == 6 or T_newstae == 7 :
-    #               reward= configuration.Reward_Blocking_R_SR
-    #               log_and_display('reward : Moved from Blocking_R to SR while approaching target: '+ str(reward))
-    #           if T_newstae == 4 or T_newstae == 8 :    
-    #               reward= configuration.Reward_Blocking_R_SR-1
-    #               log_and_display('reward : Moved from Blocking_R to SR: '+ str(reward))
-    #           if T_newstae == 1 or T_newstae == 2 or T_newstae == 3 :    
-    #               reward= configuration.Reward_Blocking_R_SR-2
-    #               log_and_display('reward : Moved from Blocking_R to SR with enh: '+ str(reward))
-    #           else :
-    #               reward= configuration.Reward_Blocking_R_SR-4
-    #               log_and_display('reward : Moved from Blocking_R to SR: '+ str(reward))
-                  
-    #        if Reg_NewState == "NSR" :
-    #           if T_newstae == 5 or T_newstae == 6 or T_newstae == 7 :
-    #               reward= configuration.Reward_Blocking_R_NSR +2
-    #               log_and_display('reward : Moved from Blocking_R to NSR: '+ str(reward))
-    #           else :
-    #               reward= configuration.Reward_Blocking_R_NSR
-    #               log_and_display('reward : Moved from Blocking_R to NSR: '+ str(reward))  
-           
-    #        if Reg_NewState == "Blocking_R" :
-    #           reward= configuration.Reward_Blocking_R_Blocking_R
-    #           log_and_display('reward : Moved from Blocking_R to Blocking_R: '+ str(reward)) 
- 
-    
-    #     if robot_coll:
-    #        log_and_display('Penalty: Collision with the robot , terminating')
-    #        reward=configuration.Reward_Failleur
-
-    #     if targetReached:
-    #        log_and_display('Reward: Target achieved Thanks !!!!!!!!')
-    #        reward = configuration.Reward_GOAL_ACHIEVED
-       
-        
-    #     return reward ,robot_coll, targetReached 
-    
-    #  return the reward for an action_id and the new state
-    def move_MiR_robot(self, action_id_):  
+      
+    def move_robot(self, action_id_):  
         lastDist = self.Target_last_Dist    
         action_ = self.actions[action_id_]   
         target_Ang = self.get_Target_Angle()

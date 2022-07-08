@@ -190,6 +190,8 @@ if train_mode==True:
               
         if robot_collision :
             print('Simulation failled due to collision of bot. Terminating ....')
+        if success:
+            print('Target reached.......')
         if success and total_steps == configuration.MIN_ACTIONS_EXPECTED and total_explorations == 0 and episode_num > configuration.MIN_EPISODES_TO_RUN:
             print('Optimal moves learnt. Terminating training. Now run agent with epsilon as 0.')
             break

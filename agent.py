@@ -282,6 +282,7 @@ class agent_(object):
         
         new_value= (1 - self.learn_rate) * q_current + self.learn_rate * (reward + self.discount * next_max)        
         self.q_table[state, action] = new_value
+        #self.q_table[state, action] += self.learn_rate * (reward + self.discount * )
         msg = "Q-Value: S:{}, A:{}, R:{}, New_State:{}, Q_Val:{}, new_Q_Val:{}".format(state, action, reward, state_new, q_current, new_value)
         #print(msg)
       
