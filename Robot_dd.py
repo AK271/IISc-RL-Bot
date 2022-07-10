@@ -36,10 +36,10 @@ class differential_drive_robot(object):
 
         #list of coordinates containing obstacles
         #self.obstacles = Obstacle(200,200,350,200,200,350,350,350)
-        self.obstacles = Obstacle(50, 50, 20)
+        self.obstacles = Obstacle(200, 200, 100)
         
 
-    def cal_distance( x1, y1, x2, y2):
+    def cal_distance(self, x1, y1, x2, y2):
         return math.sqrt((x2-x1)**2 + (y2-y1)**2)
 
     def region_wrt_obs(self):
@@ -196,9 +196,12 @@ class differential_drive_robot(object):
     def is_robot_collided(self):
         collided = False
         #return collided
-        if((self.bot_x+5)>= configuration.xmax or (self.bot_x+5)<=configuration.xmin):
+        if((self.bot_x)>= configuration.xmax or (self.bot_x)<=configuration.xmin):
             return True
-        if((self.bot_y+5)>= configuration.ymax or (self.bot_x+5)<=configuration.ymin):
+        if((self.bot_y)>= configuration.ymax or (self.bot_y)<=configuration.ymin):
+            return True
+
+        if(self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)<=self.obstacles.s):
             return True
 
         
@@ -217,7 +220,7 @@ class differential_drive_robot(object):
         sensor_val = np.array([])  
         US_F, US_R, US_L,U_RightSide,U_leftSide= math.inf, math.inf, math.inf, math.inf, math.inf
 
-        d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)- (1.414*self.obstacles.s)
+        d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc) - (1.414*self.obstacles.s)
         pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
         angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
 
@@ -232,7 +235,7 @@ class differential_drive_robot(object):
         elif angle_wrt_bot<-30 and angle_wrt_bot>=-90:
             U_leftSide = min(U_leftSide, d)
 
-        phi = math.atan2(math.radians((1.414*self.obstacles.s)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        phi = math.atan(math.radians((1.414*self.obstacles.s)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
 
         angle_wrt_bot1 = angle_wrt_bot + phi
         if angle_wrt_bot1>=-10 and angle_wrt_bot1<=10:
