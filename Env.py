@@ -312,7 +312,7 @@ class Env(object):
             sigma = 0
         elif del_d ==0:
             if lastTarget_Ang-target_Ang <= lastTarget_Ang:
-                sigma = 1
+                sigma = -0.1
             elif lastTarget_Ang- target_Ang > lastTarget_Ang:
                 sigma = -1
 

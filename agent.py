@@ -312,15 +312,13 @@ class agent_(object):
              
                 
               
-              #x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.x1, self.env.robot.obstacles.x2, self.env.robot.obstacles.x3, self.env.robot.obstacles.x4, self.env.robot.bot_x, self.env.robot.target_x]
-              #y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.y1, self.env.robot.obstacles.y2, self.env.robot.obstacles.y3, self.env.robot.obstacles.y4, self.env.robot.bot_y, self.env.robot.target_y]
-              x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.s), (self.env.robot.obstacles.xc - self.env.robot.obstacles.s), (self.env.robot.obstacles.xc + self.env.robot.obstacles.s), (self.env.robot.obstacles.xc - self.env.robot.obstacles.s), self.env.robot.bot_x, self.env.robot.target_x]
-              y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.s), (self.env.robot.obstacles.yc + self.env.robot.obstacles.s), (self.env.robot.obstacles.yc - self.env.robot.obstacles.s), (self.env.robot.obstacles.yc - self.env.robot.obstacles.s), self.env.robot.bot_y, self.env.robot.target_y]
-              plt.cla()
-              plt.scatter(x_plt, y_plt)
-              plt.title("Step "+str(max_steps))
-              plt.draw()
-              plt.pause(0.5)
+            #   x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), self.env.robot.bot_x, self.env.robot.target_x]
+            #   y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), self.env.robot.bot_y, self.env.robot.target_y]
+            #   plt.cla()
+            #   plt.scatter(x_plt, y_plt)
+            #   plt.title("Step "+str(max_steps))
+            #   plt.draw()
+            #   plt.pause(0.0001)
               
               
               action_id         =self.select_action(self.current_state)
@@ -357,13 +355,14 @@ class agent_(object):
         
         while not is_target_reched and not robot_coll:#max_steps > 0 and
            #select_action_H_ALG
-            x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.s), (self.env.robot.obstacles.xc - self.env.robot.obstacles.s), (self.env.robot.obstacles.xc + self.env.robot.obstacles.s), (self.env.robot.obstacles.xc - self.env.robot.obstacles.s), self.env.robot.bot_x, self.env.robot.target_x]
-            y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.s), (self.env.robot.obstacles.yc + self.env.robot.obstacles.s), (self.env.robot.obstacles.yc - self.env.robot.obstacles.s), (self.env.robot.obstacles.yc - self.env.robot.obstacles.s), self.env.robot.bot_y, self.env.robot.target_y]
+            x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), self.env.robot.bot_x, self.env.robot.target_x]
+            y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), self.env.robot.bot_y, self.env.robot.target_y]
             plt.cla()
             plt.scatter(x_plt, y_plt)
             plt.title("Step "+str(max_steps))
             plt.draw()
-            plt.pause(0.5)
+            plt.pause(0.0001)
+            
             action_id =  self.select_action_Execution(self.current_state)
             #Last_state=self.current_state
             reward,new_state  = self.execute_action2(action_id)          

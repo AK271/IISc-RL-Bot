@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from scipy import integrate
 
 #Obstacle = namedtuple('Obstacle', ['x1','y1','x2','y2','x3','y3','x4','y4'])
-Obstacle = namedtuple('Obstacle', ['xc','yc','s'])
+Obstacle = namedtuple('Obstacle', ['xc','yc','r'])
 
 class differential_drive_robot(object):
 
@@ -36,91 +36,91 @@ class differential_drive_robot(object):
 
         #list of coordinates containing obstacles
         #self.obstacles = Obstacle(200,200,350,200,200,350,350,350)
-        self.obstacles = Obstacle(200, 200, 100)
+        self.obstacles = Obstacle(250, 250, 100)
         
 
     def cal_distance(self, x1, y1, x2, y2):
         return math.sqrt((x2-x1)**2 + (y2-y1)**2)
 
-    def region_wrt_obs(self):
-        if(self.bot_x<self.obstacles.x1 and self.bot_y<self.obstacles.y1):
-            region = 1
-        elif(self.bot_x>=self.obstacles.x1 and self.bot_y<=self.obstacles.x2 and self.bot_x<=self.obstacles.y1):
-            region = 2
-        elif(self.bot_x>self.obstacles.x2 and self.bot_y<=self.obstacles.y2):
-            region = 3
-        elif(self.bot_x<self.obstacles.x3 and self.bot_y<=self.obstacles.y3):
-            region = 4
-        elif(self.bot_x>=self.obstacles.x4 and self.bot_y<=self.obstacles.y4):
-            region = 5
-        elif(self.bot_x<=self.obstacles.x3 and self.bot_y>self.obstacles.y3):
-            region = 6
-        elif(self.bot_x>=self.obstacles.x3 and self.bot_y<=self.obstacles.x4 and self.bot_x>=self.obstacles.y3):
-            region = 7
-        elif(self.bot_x>=self.obstacles.x4 and self.bot_y>=self.obstacles.y4):
-            region = 8
-        #obs_region = [0,0,0,0,0]
-        if(region==1):
-            #if(self.cal_distance(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y) < 0.7 and self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x,self.bot)<0.7):
-            # if(self.cal_distance(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-            #     obs_region += self.region_given_theta(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)
-            #     if(self.cal_distance(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-            #         obs_region += self.region_given_theta(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y)
-            #     #else:
+    # def region_wrt_obs(self):
+    #     if(self.bot_x<self.obstacles.x1 and self.bot_y<self.obstacles.y1):
+    #         region = 1
+    #     elif(self.bot_x>=self.obstacles.x1 and self.bot_y<=self.obstacles.x2 and self.bot_x<=self.obstacles.y1):
+    #         region = 2
+    #     elif(self.bot_x>self.obstacles.x2 and self.bot_y<=self.obstacles.y2):
+    #         region = 3
+    #     elif(self.bot_x<self.obstacles.x3 and self.bot_y<=self.obstacles.y3):
+    #         region = 4
+    #     elif(self.bot_x>=self.obstacles.x4 and self.bot_y<=self.obstacles.y4):
+    #         region = 5
+    #     elif(self.bot_x<=self.obstacles.x3 and self.bot_y>self.obstacles.y3):
+    #         region = 6
+    #     elif(self.bot_x>=self.obstacles.x3 and self.bot_y<=self.obstacles.x4 and self.bot_x>=self.obstacles.y3):
+    #         region = 7
+    #     elif(self.bot_x>=self.obstacles.x4 and self.bot_y>=self.obstacles.y4):
+    #         region = 8
+    #     #obs_region = [0,0,0,0,0]
+    #     if(region==1):
+    #         #if(self.cal_distance(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y) < 0.7 and self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x,self.bot)<0.7):
+    #         # if(self.cal_distance(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #         #     obs_region += self.region_given_theta(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)
+    #         #     if(self.cal_distance(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #         #         obs_region += self.region_given_theta(self.obstacles.x3,self.obstacles.y3, self.bot_x, self.bot_y)
+    #         #     #else:
 
-            #     if(self.cal_distance(self.obstacles.x2,self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-            #         obs_region += self.region_given_theta(self.obstacles.x2,self.obstacles.y2, self.bot_x, self.bot_y)
-            if(self.cal_distance(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3), self.bot_x, self.bot_y)
+    #         #     if(self.cal_distance(self.obstacles.x2,self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #         #         obs_region += self.region_given_theta(self.obstacles.x2,self.obstacles.y2, self.bot_x, self.bot_y)
+    #         if(self.cal_distance(self.obstacles.x1, self.obstacles.y1, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3), self.bot_x, self.bot_y)
 
-        elif(region ==2):
-            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, [self.obstacles.x1,self.obstacles.y1], [self.obstacles.x2,self.obstacles.y2])
-            for i in pts:
-                self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
+    #     elif(region ==2):
+    #         pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, [self.obstacles.x1,self.obstacles.y1], [self.obstacles.x2,self.obstacles.y2])
+    #         for i in pts:
+    #             self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
         
-        elif region==3:
-            if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
+    #     elif region==3:
+    #         if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
         
-        elif region==4:
-            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1,self.obstacles.y1, self.obstacles.x3, self.obstacles.y3)
-            for i in pts:
-                self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
+    #     elif region==4:
+    #         pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1,self.obstacles.y1, self.obstacles.x3, self.obstacles.y3)
+    #         for i in pts:
+    #             self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
 
-        elif region==5:
-            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x2,self.obstacles.y2, self.obstacles.x4, self.obstacles.y4)
-            for i in pts:
-                self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
+    #     elif region==5:
+    #         pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x2,self.obstacles.y2, self.obstacles.x4, self.obstacles.y4)
+    #         for i in pts:
+    #             self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
 
-        elif region==6:
-            if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3), self.bot_x, self.bot_y)
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
+    #     elif region==6:
+    #         if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3), self.bot_x, self.bot_y)
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
         
-        elif region==7:
-            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3,self.obstacles.y3, self.obstacles.x4, self.obstacles.y4)
-            for i in pts:
-                self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
+    #     elif region==7:
+    #         pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3,self.obstacles.y3, self.obstacles.x4, self.obstacles.y4)
+    #         for i in pts:
+    #             self.obs_region+= self.region_given_theta((pts[i][0],pts[i][1]), self.bot_x, self.bot_y)
         
-        elif region==8:
-            if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
-                self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x4, self.obstacles.y4, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
+    #     elif region==8:
+    #         if(self.cal_distance(self.obstacles.x2, self.obstacles.y2, self.bot_x, self.bot_y)<=configuration.Obs_threshold_Distance):
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4), self.bot_x, self.bot_y)
+    #             self.obs_region+= self.region_given_theta(self.circle_line_segment_intersection(self.bot_x, self.bot_y, configuration.Obs_threshold_Distance, self.obstacles.x4, self.obstacles.y4, self.obstacles.x2, self.obstacles.y2), self.bot_x, self.bot_y)
 
         
-        flag = 0
-        for i in range(0,5):
-            if (self.obs_region[i] == 1) and (flag==0):
-                flag = i
-            elif (self.obs_region[i] == 1) and (flag!=0):
-                j= i
-                while j!=flag:
-                    self.obs_region[j] = 1
-                    j-=1
+    #     flag = 0
+    #     for i in range(0,5):
+    #         if (self.obs_region[i] == 1) and (flag==0):
+    #             flag = i
+    #         elif (self.obs_region[i] == 1) and (flag!=0):
+    #             j= i
+    #             while j!=flag:
+    #                 self.obs_region[j] = 1
+    #                 j-=1
         
-        return self.obs_region 
+    #     return self.obs_region 
     
     def circle_line_segment_intersection(self, cx, cy, circle_radius, p1x, p1y, p2x, p2y, full_line=True, tangent_tol=1e-9):
         # p1x, p1y, p2x, p2y, cx, cy = pt1_x, pt1_y, pt2_x, pt2_y, circle_center_x, circle_centre_y
@@ -201,9 +201,8 @@ class differential_drive_robot(object):
         if((self.bot_y)>= configuration.ymax or (self.bot_y)<=configuration.ymin):
             return True
 
-        if(self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)<=self.obstacles.s):
+        if(self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)<=self.obstacles.r):
             return True
-
         
         obss = self.get_Obs_State()
         obs = obss[0:3]
@@ -220,7 +219,7 @@ class differential_drive_robot(object):
         sensor_val = np.array([])  
         US_F, US_R, US_L,U_RightSide,U_leftSide= math.inf, math.inf, math.inf, math.inf, math.inf
 
-        d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc) - (1.414*self.obstacles.s)
+        d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)- (1.414*self.obstacles.r)
         pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
         angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
 
@@ -235,7 +234,7 @@ class differential_drive_robot(object):
         elif angle_wrt_bot<-30 and angle_wrt_bot>=-90:
             U_leftSide = min(U_leftSide, d)
 
-        phi = math.atan(math.radians((1.414*self.obstacles.s)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        phi = math.atan(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
 
         angle_wrt_bot1 = angle_wrt_bot + phi
         if angle_wrt_bot1>=-10 and angle_wrt_bot1<=10:
@@ -311,25 +310,57 @@ class differential_drive_robot(object):
 
         US_F, US_R, US_L= math.inf, math.inf, math.inf
 
-        for i in np.arange(0, r, 0.01):
-            pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2)
-            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3))
-            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4))
-            pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4))
+        d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)- (1.414*self.obstacles.r)
+        pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
+        angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+
+        if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
+            US_F = min(US_F, d)
+        elif angle_wrt_bot>10 and angle_wrt_bot<=30:
+            US_R = min(US_R, d)
+        elif angle_wrt_bot<-10 and angle_wrt_bot>=-30:
+            US_L = min(US_L, d)
+        
+
+        phi = math.atan2(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+
+        angle_wrt_bot1 = angle_wrt_bot + phi
+        if angle_wrt_bot1>=-10 and angle_wrt_bot1<=10:
+            US_F = min(US_F, d)
+        elif angle_wrt_bot1>10 and angle_wrt_bot1<=30:
+            US_R = min(US_R, d)
+        elif angle_wrt_bot1<-10 and angle_wrt_bot1>=-30:
+            US_L = min(US_L, d)
+        
+
+        angle_wrt_bot2 = angle_wrt_bot - phi
+        if angle_wrt_bot2>=-10 and angle_wrt_bot2<=10:
+            US_F = min(US_F, d)
+        elif angle_wrt_bot2>10 and angle_wrt_bot2<=30:
+            US_R = min(US_R, d)
+        elif angle_wrt_bot2<-10 and angle_wrt_bot2>=-30:
+            US_L = min(US_L, d)
+        
+
+        # for i in np.arange(0, r, 0.01):
+        #     pts = self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x2, self.obstacles.y2)
+        #     pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x1, self.obstacles.y1, self.obstacles.x3, self.obstacles.y3))
+        #     pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x2, self.obstacles.y2, self.obstacles.x4, self.obstacles.y4))
+        #     pts.append(self.circle_line_segment_intersection(self.bot_x, self.bot_y, i, self.obstacles.x3, self.obstacles.y3, self.obstacles.x4, self.obstacles.y4))
             
-            for j in pts:
-                pt_angle_wrt_global = math.degrees(math.atan((pts[i][1]/pts[i][0])))
-                angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+        #     for j in pts:
+        #         pt_angle_wrt_global = math.degrees(math.atan((pts[i][1]/pts[i][0])))
+        #         angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
 
-                if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
-                    US_F = min(US_F, i)
-                elif angle_wrt_bot>10 and angle_wrt_bot<=30:
-                    US_R = min(US_R, i)
-                elif angle_wrt_bot<-10 and angle_wrt_bot>=-30:
-                    US_L = min(US_L, i)
+        #         if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
+        #             US_F = min(US_F, i)
+        #         elif angle_wrt_bot>10 and angle_wrt_bot<=30:
+        #             US_R = min(US_R, i)
+        #         elif angle_wrt_bot<-10 and angle_wrt_bot>=-30:
+        #             US_L = min(US_L, i)
 
-            if US_F!= math.inf and US_L!=math.inf and US_R!=math.inf:
-                break
+        #     if US_F!= math.inf and US_L!=math.inf and US_R!=math.inf:
+        #         break
 
         #US  = min(round(US_F*100),round(100*US_L), round(100*US_R))
         US = min(US_F, US_L, US_R)

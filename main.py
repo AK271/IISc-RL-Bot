@@ -38,6 +38,24 @@ AVRStep  =[]
 #     current_ymin = y1min if (y1min < y2min) else y2min
 #     ax.set_ylim((current_ymin - 5), (current_ymax + 5))
     
+     
+def plot_results(self, save,reward):
+   
+   # Data for plotting
+   t = np.arange(0, np.size(reward), 20)
+   
+
+   fig, ax = plt.subplots()
+   ax.plot(t, reward)
+
+   ax.set(xlabel='episodes', ylabel='Average Reward',
+          
+   title='Average reward per episode')
+   ax.grid()
+   plt.show()
+   
+   if save:
+      fig.savefig("AVR_reward.png")
        
 #Please choose the execution mode :
 """if   you choose: 'RunTask', so make train_mode = False
@@ -46,7 +64,7 @@ AVRStep  =[]
 
 #========================
 #========================
-train_mode        = True # True #
+train_mode        = False # True #
 #continue_training = False # if false: it's the first runing
 #========================
 #========================
