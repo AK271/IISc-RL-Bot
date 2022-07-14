@@ -64,7 +64,7 @@ def plot_results(self, save,reward):
 
 #========================
 #========================
-train_mode        = False # True #
+train_mode        =  True #
 #continue_training = False # if false: it's the first runing
 #========================
 #========================

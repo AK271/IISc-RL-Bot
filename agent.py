@@ -18,8 +18,11 @@ class agent_(object):
         self.discount = discount
         self.epsilon = epsilon                      
         #self.q_table = np.array([(env.total_states, env.total_actions)])  
-        
-        self.q_table =np.zeros((self.env.total_states, self.env.total_actions))
+        f = configuration.Q_TABLE_FILE 
+        if os.path.exists(f):
+            self.q_table = np.load(f)
+        else :
+            self.q_table =np.zeros((self.env.total_states, self.env.total_actions))
         # self.init_qtable_propos_Alg() 
         
         self.current_state = []  # the currente state
@@ -45,7 +48,8 @@ class agent_(object):
         if os.path.exists(f):
             self.q_table = np.load(f)
         else :
-            print("Q-tqble not founded")
+            print("Q-table not found")
+        return self.q_table
    
     def save_qtable(self):
         """The Q table is saved after every episode
@@ -75,7 +79,7 @@ class agent_(object):
     def softmax(x):
          """ applies softmax to an input x"""
          e_x = np.exp(x - np.max(x))
-         return (e_x/e_x.sum())
+         return (e_x/np.sum(e_x))
     
     def select_action_Free_space(self, Current_state):
         #if not Current_state[0] and  not Current_state[1] and not Current_state[2] and  not Current_state[3] :
@@ -257,7 +261,8 @@ class agent_(object):
         current_state_ID     = self.env.get_index_state(Current_staten) 
         print('Current state : ',Current_staten)
         print('Q-Table : ', self.q_table[current_state_ID])
-        action_id_ = np.argmax(self.q_table[current_state_ID])          
+        action_id_ = np.argmax(self.q_table[current_state_ID])   
+        print(action_id_)       
         print('The best action : ', action_id_)
         return action_id_
    
@@ -312,13 +317,13 @@ class agent_(object):
              
                 
               
-            #   x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), self.env.robot.bot_x, self.env.robot.target_x]
-            #   y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), self.env.robot.bot_y, self.env.robot.target_y]
-            #   plt.cla()
-            #   plt.scatter(x_plt, y_plt)
-            #   plt.title("Step "+str(max_steps))
-            #   plt.draw()
-            #   plt.pause(0.0001)
+              x_plt = [configuration.xmin, configuration.xmax, configuration.xmin, configuration.xmax, self.env.robot.obstacles.xc, (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), (self.env.robot.obstacles.xc + self.env.robot.obstacles.r), (self.env.robot.obstacles.xc - self.env.robot.obstacles.r), self.env.robot.bot_x, self.env.robot.target_x]
+              y_plt = [configuration.ymin, configuration.ymin, configuration.ymax, configuration.ymax, self.env.robot.obstacles.yc, (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc + self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), (self.env.robot.obstacles.yc - self.env.robot.obstacles.r), self.env.robot.bot_y, self.env.robot.target_y]
+              plt.cla()
+              plt.scatter(x_plt, y_plt)
+              plt.title("Step "+str(max_steps))
+              plt.draw()
+              plt.pause(0.0001)
               
               
               action_id         =self.select_action(self.current_state)
@@ -334,7 +339,7 @@ class agent_(object):
               robotColl     = self.env.is_robot_collided_()
               if robotColl or trgetreched or max_steps == 0:
                   self.env.robot.restart_new_episode() 
-              
+        plt.close()   
         return total_reward, total_steps,trgetreched ,robotColl, self.total_explorations
 
     """
@@ -365,7 +370,7 @@ class agent_(object):
             
             action_id =  self.select_action_Execution(self.current_state)
             #Last_state=self.current_state
-            reward,new_state  = self.execute_action2(action_id)          
+            reward,new_state  = self.execute_action(action_id)          
             self.current_state= new_state
             is_target_reched  =self.env.is_Target_reached_()
             robot_coll        =self.env.is_robot_collided_()

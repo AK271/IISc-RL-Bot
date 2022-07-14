@@ -7,10 +7,10 @@ import numpy as np
 
 
 # Number of episodes to run
-NUM_EPISODES        = 5000
-MIN_EPISODES_TO_RUN = 5000
+NUM_EPISODES        = 2000
+MIN_EPISODES_TO_RUN = 2000
 # Number of max actionso execute an episode, so terminate episode when exceed this number
-NUM_MAX_ACTIONS     = 500
+NUM_MAX_ACTIONS     = 1000
 # Least actions needed to achieve the goal
 MIN_ACTIONS_EXPECTED = 5
 
@@ -21,7 +21,7 @@ Q_INIT_VAL = 0.0
 # The discount rate in equation of Q-Value
 DISCOUNT         = 0.9 # 0.9
 # Epsilon value 
-EPSILON    = 0.4
+EPSILON    = 0.7
 # The learn rate in equation of Q-Value
 LEARN_RATE       = 0.3  #  from 0.1 to 0.1
 LEARN_RATE_DECAY = LEARN_RATE * 0.0001

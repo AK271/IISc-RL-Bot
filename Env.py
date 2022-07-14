@@ -149,7 +149,7 @@ class Env(object):
         # Coordinates of the object in base reference frame
         coord_Target_robot = inv(homgen_r_Vrep) @ coord_targ_Vrep
   
-        thit_target  = - math.atan2((coord_Target_robot[1]),(coord_Target_robot[0])) *(180/math.pi)
+        thit_target  = - math.atan2((coord_Target_robot[1]),(coord_Target_robot[0])) #*(180/math.pi)
         
         return thit_target
         
@@ -208,7 +208,7 @@ class Env(object):
         # Coordinates of the object in base reference frame
         coord_Target_robot = inv(homgen_r_Vrep) @ coord_targ_Vrep
   
-        thit_target  = - math.atan2((coord_Target_robot[1]),(coord_Target_robot[0])) *(180/math.pi)
+        thit_target  = - math.atan2((coord_Target_robot[1]),(coord_Target_robot[0])) * (180/math.pi)
         
         
         print("************* dist target " ,Dist)
@@ -312,11 +312,11 @@ class Env(object):
             sigma = 0
         elif del_d ==0:
             if lastTarget_Ang-target_Ang <= lastTarget_Ang:
-                sigma = -0.1
+                sigma = 1
             elif lastTarget_Ang- target_Ang > lastTarget_Ang:
                 sigma = -1
 
-        M = 50
+        M = 100
         if targetReached:
             n = M
         elif robot_coll:
@@ -331,7 +331,8 @@ class Env(object):
         if target_Ang  < -90:
             target_Ang = -90
 
-        reward = alpha*(No+beta) + math.cos(math.radians(target_Ang)) *(sigma + ((-del_d)/1+No)) + n
+        #reward = alpha*(No+beta) + math.cos(math.radians(target_Ang)) *(sigma + ((-del_d)/1+No)) + n
+        reward = alpha*(No+beta) + math.cos(target_Ang) *(sigma + ((-del_d)/1+No)) + n
         print("------------------------------------------")
         print("REWARD: "+str(reward))
         return reward, robot_coll, targetReached
@@ -341,6 +342,7 @@ class Env(object):
         lastDist = self.Target_last_Dist    
         action_ = self.actions[action_id_]   
         target_Ang = self.get_Target_Angle()
+        print(str(lastDist)+" || "+ str(action_)+" || "+str(target_Ang))
         self.Last_Action_id = action_id_
         self.robot.diffdrive(action_[0],action_[1])  # its duration is 100 ms  
         print("New coordinates : "+str(self.robot.bot_x)+" || "+str(self.robot.bot_y)+" || "+str(self.robot.bot_theta))                          

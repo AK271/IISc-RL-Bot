@@ -22,7 +22,7 @@ class differential_drive_robot(object):
         #initial coordinates and orientation of bot
         self.bot_x = random.randrange(configuration.xmin, configuration.xmax)
         self.bot_y = random.randrange(configuration.ymin, configuration.ymax)
-        self.bot_theta = random.randrange(0,359)
+        self.bot_theta = random.uniform(0, 6.282)
 
         print("Bot starting location :")
         print("X coordinate : "+str(self.bot_x)+" || Y coordinate : "+str(self.bot_y)+" || Theta : "+str(self.bot_theta))
@@ -173,9 +173,11 @@ class differential_drive_robot(object):
         
     def restart_new_episode(self):
         #reset the position of bot to random location
-        self.bot_x = random.randrange(configuration.xmin, configuration.xmax)
-        self.bot_y = random.randrange(configuration.ymin, configuration.ymax)
-        self.bot_theta = random.randrange(0,359)
+        # self.bot_x = random.randrange(configuration.xmin, configuration.xmax)
+        # self.bot_y = random.randrange(configuration.ymin, configuration.ymax)
+        self.bot_x = random.randrange(configuration.xmin, self.obstacles.xc)
+        self.bot_y = random.randrange(configuration.ymin, self.obstacles.yc)
+        self.bot_theta = random.uniform(0, 6.282)
 
         #reset the position of target
         self.target_x = 480
@@ -220,8 +222,9 @@ class differential_drive_robot(object):
         US_F, US_R, US_L,U_RightSide,U_leftSide= math.inf, math.inf, math.inf, math.inf, math.inf
 
         d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)- (1.414*self.obstacles.r)
-        pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
-        angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+        #pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
+        pt_angle_wrt_global = math.atan(self.obstacles.yc/self.obstacles.xc)
+        angle_wrt_bot = math.degrees(self.bot_theta-pt_angle_wrt_global)
 
         if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
             US_F = min(US_F, d)
@@ -234,9 +237,10 @@ class differential_drive_robot(object):
         elif angle_wrt_bot<-30 and angle_wrt_bot>=-90:
             U_leftSide = min(U_leftSide, d)
 
-        phi = math.atan(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        #phi = math.atan(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        phi = math.atan((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc))
 
-        angle_wrt_bot1 = angle_wrt_bot + phi
+        angle_wrt_bot1 = math.degrees(angle_wrt_bot + phi)
         if angle_wrt_bot1>=-10 and angle_wrt_bot1<=10:
             US_F = min(US_F, d)
         elif angle_wrt_bot1>10 and angle_wrt_bot1<=30:
@@ -248,7 +252,7 @@ class differential_drive_robot(object):
         elif angle_wrt_bot1<-30 and angle_wrt_bot1>=-90:
             U_leftSide = min(U_leftSide, d)
 
-        angle_wrt_bot2 = angle_wrt_bot - phi
+        angle_wrt_bot2 = math.degrees(angle_wrt_bot - phi)
         if angle_wrt_bot2>=-10 and angle_wrt_bot2<=10:
             US_F = min(US_F, d)
         elif angle_wrt_bot2>10 and angle_wrt_bot2<=30:
@@ -311,8 +315,9 @@ class differential_drive_robot(object):
         US_F, US_R, US_L= math.inf, math.inf, math.inf
 
         d = self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)- (1.414*self.obstacles.r)
-        pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
-        angle_wrt_bot = self.bot_theta-pt_angle_wrt_global
+        #pt_angle_wrt_global = math.degrees(math.atan(self.obstacles.yc/self.obstacles.xc))
+        pt_angle_wrt_global = math.atan(self.obstacles.yc/self.obstacles.xc)
+        angle_wrt_bot = math.degrees(self.bot_theta-pt_angle_wrt_global)
 
         if angle_wrt_bot>=-10 and angle_wrt_bot<=10:
             US_F = min(US_F, d)
@@ -322,9 +327,10 @@ class differential_drive_robot(object):
             US_L = min(US_L, d)
         
 
-        phi = math.atan2(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        #phi = math.atan2(math.radians((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc)))
+        phi = math.atan2((1.414*self.obstacles.r)/self.cal_distance(self.bot_x, self.bot_y, self.obstacles.xc, self.obstacles.yc))
 
-        angle_wrt_bot1 = angle_wrt_bot + phi
+        angle_wrt_bot1 = math.degree(angle_wrt_bot + phi)
         if angle_wrt_bot1>=-10 and angle_wrt_bot1<=10:
             US_F = min(US_F, d)
         elif angle_wrt_bot1>10 and angle_wrt_bot1<=30:
@@ -333,7 +339,7 @@ class differential_drive_robot(object):
             US_L = min(US_L, d)
         
 
-        angle_wrt_bot2 = angle_wrt_bot - phi
+        angle_wrt_bot2 = math.degrees(angle_wrt_bot - phi)
         if angle_wrt_bot2>=-10 and angle_wrt_bot2<=10:
             US_F = min(US_F, d)
         elif angle_wrt_bot2>10 and angle_wrt_bot2<=30:
